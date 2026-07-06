@@ -1,0 +1,296 @@
+/* ============================================================
+🌙 全体の基本スタイル
+============================================================ */
+body {
+  background: #111;
+  color: #eee;
+  font-family: "Segoe UI", sans-serif;
+  margin: 0;
+  overflow: hidden;
+  overflow-y: auto; /* ← これに変更 */
+}
+
+/* 背景 */
+#bg {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: url('../images/bg_room.jpg') center/cover no-repeat;
+  filter: brightness(0.3);
+  z-index: -1;
+}
+
+/* 非表示 */
+.hidden {
+  display: none;
+}
+
+/* ============================================================
+📌 メインメニュー
+============================================================ */
+#main-menu {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+}
+
+#main-menu h1 {
+  font-size: 2.4rem;
+  margin-bottom: 20px;
+  color: #fff;
+  text-shadow: 0 0 10px rgba(255,0,100,0.4);
+}
+
+#main-menu button {
+  display: block;
+  width: 200px;
+  margin: 10px auto;
+  padding: 10px;
+  background: #333;
+  border: 1px solid #555;
+  border-radius: 8px;
+  color: #eee;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+#main-menu button:hover {
+  background: #444;
+}
+
+
+#char-area {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+/* ============================================================
+🧩 プレビュー（ゲーム画面ミニ版）最適化版
+============================================================ */
+
+
+/* 背景画像 */
+ .novel-stage .background-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 1;
+}
+
+/* キャラ立ち絵（story.html と完全統一） */
+ .char-slot-edit {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+
+  transform:
+    translateX(-50%)
+    translateY(var(--posY, 0%))
+    scale(var(--scale, 1));
+
+  transform-origin: bottom center;
+
+  max-height: 100%;
+  object-fit: contain;
+
+  z-index: 5;
+  transition: transform 0.1s linear;
+}
+
+
+/* 名前ボックス */
+ .novel-namebox {
+  position: absolute;
+  right: 20px;
+  bottom: 160px;
+
+  width: 260px;
+  text-align: center;
+
+  background: rgba(0, 0, 0, 0.85);
+  color: #d4b676;
+
+  padding: 4px 10px;
+  border-radius: 6px;
+
+  border: 1.5px solid #d4b676;
+  font-weight: bold;
+  font-family: "Cinzel", serif;
+  letter-spacing: 1px;
+
+  z-index: 30;
+}
+
+/* セリフウィンドウ（story.html と統一） */
+ .novel-window {
+  position: absolute;
+  right: 20px;
+  bottom: 20px;
+
+  width: 90%;
+  max-width: 900px;
+  height: 100px;
+
+  background: #111;
+  color: #f3f3f3;
+
+  padding: 14px 18px;
+  border-radius: 10px;
+
+  border: 2px solid #c9a34e;
+  box-shadow:
+    0 0 10px rgba(0, 0, 0, 0.6),
+    inset 0 0 8px rgba(255, 255, 255, 0.05);
+
+  font-family: serif;
+  line-height: 1.5;
+
+  z-index: 30;
+}
+
+
+/* NG（編集画面にしか効かない） */
+[data-stage="edit"] .main-img {
+    opacity: 1 !important;
+      position: absolute;
+  left: 70px;
+}
+
+/* OK（登録画面にも編集画面にも効く） */
+.main-img {
+  position: absolute;
+        position: absolute;
+  left: 70px;
+}
+
+
+/* ============================================================
+📌 ボタン
+============================================================ */
+ .edit-buttons button {
+  padding: 8px 14px;
+  border-radius: 6px;
+  border: none;
+  cursor: pointer;
+  background: #5566aa;
+  color: white;
+  margin-right: 6px;
+}
+
+ .edit-buttons button:hover {
+  background: #7788cc;
+}
+
+#deleteEditBtn {
+  background: #aa4444 !important;
+}
+
+#deleteEditBtn:hover {
+  background: #cc6666 !important;
+}
+
+/* ============================================================
+📌 キャラ一覧モーダル（カードレイアウト）
+============================================================ */
+#charListView {
+  width: 100%; /* ← これ */
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 16px;
+  padding: 10px;
+}
+
+.char-list-item {
+  background: #222;
+  border: 1px solid #444;
+  border-radius: 10px;
+  padding: 12px;
+  text-align: center;
+  color: #eee;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.char-list-item:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.6);
+}
+
+.char-list-item img {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  object-fit: cover;
+  margin: 8px 0;
+  border: 2px solid #666;
+}
+
+.char-list-item strong {
+  font-size: 1.1rem;
+  display: block;
+  margin-bottom: 6px;
+}
+
+.char-list-item button {
+  margin-top: 8px;
+  padding: 6px 12px;
+  background: #5566aa;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+
+.modal-box {
+  display: flex;
+  gap: 20px;
+}
+
+.edit-left {
+  flex: 1;
+  max-height: 700px; /* 好きな高さに調整 */
+  overflow-y: auto;  /* ← 左だけスクロール */
+}
+
+.edit-right {
+  flex: 1;
+  position: sticky;
+  top: 0;            /* ← 右は固定 */
+}
+
+
+.edit-tabs {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.edit-tabs button {
+  padding: 6px 12px;
+  background: #333;
+  color: #ccc;
+  border: 1px solid #555;
+  cursor: pointer;
+}
+
+.edit-tabs button.active {
+  background: #d4b676;
+  color: #111;
+}
+
+.edit-tab-content {
+  padding: 10px;
+  border: 1px solid #444;
+  border-radius: 6px;
+}
+
+

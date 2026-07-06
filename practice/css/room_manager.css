@@ -1,0 +1,37 @@
+body {
+    background: #111;
+    color: #fff;
+    font-family: "Noto Sans JP";
+}
+
+#roomManager {
+    width: 600px;
+    margin: 40px auto;
+}
+
+.room-item {
+    background: rgba(255,255,255,0.08);
+    padding: 15px;
+    margin: 10px 0;
+    border-radius: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.room-id {
+    font-size: 18px;
+    font-weight: bold;
+}
+
+.room-info {
+    font-size: 14px;
+    opacity: 0.8;
+}
+
+button {
+    padding: 6px 12px;
+    border-radius: 6px;
+    border: none;
+    cursor: pointer;
+}

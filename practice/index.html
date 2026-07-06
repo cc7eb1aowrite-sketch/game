@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ja">
+<meta name="viewport" content="width=1800">
+
+<head>
+    <meta charset="UTF-8">
+    <title>TRPGノベル</title>
+    <link rel="stylesheet" href="./css/index.css">
+</head>
+
+<div id="titleContainer">
+    <div id="titleLogo">TRPG NOVEL</div>
+
+    <input id="roomIdInput" placeholder="ルームID">
+    <input id="passwordInput" placeholder="パスワード" type="password">
+
+    <button class="menu-btn" onclick="newGame()">新規ゲーム</button>
+    <button class="menu-btn" onclick="continueGame()">続きから</button>
+    <button class="menu-btn" onclick="generateRoomId()">ランダム生成</button>
+
+
+    <button class="menu-btn" onclick="goRoomManager()">ルーム管理</button>
+
+
+</div>
+
+
+
+<script>
+    async function checkRoomExists(roomId) {
+        const res = await fetch(`http://localhost:8081/room/exists/${roomId}`);
+        const data = await res.json();
+        return data.exists;
+    }
+
+    // ★ ランダムID生成（英数字6文字）
+    function randomId(length = 6) {
+        const chars = "abcdefghijklmnopqrstuvwxyz0123456789";
+        let id = "";
+        for (let i = 0; i < length; i++) {
+            id += chars[Math.floor(Math.random() * chars.length)];
+        }
+        return id;
+    }
+
+    // ★ 重複しないランダムIDを生成
+    async function generateRoomId() {
+        let id;
+        let exists = true;
+
+        // 重複している間は再生成
+        while (exists) {
+            id = randomId(6);
+            exists = await checkRoomExists(id);
+        }
+
+        // 入力欄にセット
+        document.getElementById("roomIdInput").value = id;
+    }
+
+    async function newGame() {
+        const roomId = document.getElementById("roomIdInput").value;
+        const password = document.getElementById("passwordInput").value;
+
+        if (!roomId || !password) {
+            alert("ルームIDとパスワードを入力してください");
+            return;
+        }
+
+        const exists = await checkRoomExists(roomId);
+        if (exists) {
+            alert("このルームIDはすでに使われています");
+            return;
+        }
+
+        await fetch("http://localhost:8081/room/create", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ roomId, password })
+        });
+
+        window.location.href = `menu.html?room=${roomId}&mode=new&pw=${password}`;
+    }
+
+
+    async function continueGame() {
+        const roomId = document.getElementById("roomIdInput").value;
+        const password = document.getElementById("passwordInput").value;
+
+        if (!roomId || !password) {
+            alert("ルームIDとパスワードを入力してください");
+            return;
+        }
+
+        const res = await fetch("http://localhost:8081/room/check", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ roomId, password })
+        });
+
+        if (!res.ok) {
+            alert("ルームIDまたはパスワードが違います");
+            return;
+        }
+
+        window.location.href = `menu.html?room=${roomId}&mode=continue&pw=${password}`;
+    }
+
+</script>
+
+<script>
+    async function goRoomManager() {
+        const pw = prompt("管理者パスワードを入力してください");
+
+        if (!pw) return;
+
+        const res = await fetch("http://localhost:8081/admin/check", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ adminPassword: pw })
+        });
+
+        if (!res.ok) {
+            alert("パスワードが違います");
+            return;
+        }
+
+        // OK → 管理画面へ
+        window.location.href = "room_manager.html";
+    }
+
+</script>

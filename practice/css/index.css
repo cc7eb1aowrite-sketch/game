@@ -1,0 +1,78 @@
+body {
+    margin: 0;
+    padding: 0;
+    height: 100vh;
+    background: radial-gradient(circle at center, #1a1a1a, #000000 80%);
+    font-family: "Noto Sans JP", sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: #e0e0e0;
+}
+
+#titleContainer {
+    text-align: center;
+    width: 420px;
+    padding: 40px;
+    background: rgba(20, 20, 20, 0.65);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 16px;
+    backdrop-filter: blur(8px);
+    box-shadow: 0 0 25px rgba(0, 0, 0, 0.6);
+}
+
+
+#roomIdInput,
+#passwordInput {
+    width: 100%;
+    padding: 14px;
+    margin-bottom: 25px;
+    font-size: 18px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: rgba(255, 255, 255, 0.08);
+    color: #fff;
+    outline: none;
+    transition: 0.2s;
+}
+
+#roomIdInput:focus,
+#passwordInput:focus {
+    border-color: #4da3ff;
+    background: rgba(255, 255, 255, 0.15);
+}
+
+
+.menu-btn {
+    width: 100%;
+    padding: 14px;
+    margin: 10px 0;
+    font-size: 20px;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    background: linear-gradient(135deg, #3a7bd5, #68a5b3);
+    color: #fff;
+    letter-spacing: 1px;
+    transition: 0.25s;
+    box-shadow: 0 4px 12px rgba(0, 150, 255, 0.25);
+}
+
+.menu-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 18px rgba(0, 150, 255, 0.35);
+}
+
+.menu-btn:active {
+    transform: translateY(0);
+    box-shadow: 0 3px 10px rgba(0, 150, 255, 0.2);
+}
+
+#titleLogo {
+    font-size: 32px;
+    margin-bottom: 25px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    color: #ffffff;
+    text-shadow: 0 0 12px rgba(0, 150, 255, 0.4);
+}

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ja">
+<meta name="viewport" content="width=1800">
+
+<head>
+  <meta charset="UTF-8">
+  <title>menu</title>
+  <link rel="stylesheet" href="./css/style.css">
+  <link rel="stylesheet" href="./css/story.css">
+</head>
+
+<body>
+  <!-- 背景 -->
+  <div id="bg"></div>
+
+  <!-- メインメニュー -->
+  <div id="main-menu">
+    <h1>menu</h1>
+    <button id="startBtn" onclick="goTo('story.html')">▶ ゲーム開始</button>
+
+    <button id="openCharBtn" onclick="goTo(`register.html?room=${window.roomId}&password=${window.roomPassword}`)">
+      キャラ登録
+    </button>
+
+    <button id="openCharListBtn" onclick="goTo(`charlist.html?room=${window.roomId}&password=${window.roomPassword}`)">
+      登録キャラ一覧
+    </button>
+
+    <br>
+    <button onclick="location.href='index.html'">ルームID変更</button>
+
+
+    <!-- JSファイル群 -->
+    <script>
+      const urlParams = new URLSearchParams(window.location.search);
+      window.roomId = urlParams.get("room");
+      window.roomPassword = urlParams.get("password") || urlParams.get("pw");
+
+
+
+      if (!window.roomId) {
+        // room が無いなら index.html に強制送還
+        location.href = "index.html";
+      }
+    </script>
+
+    <script src="./js/ui.js"></script>
+    <script src="./js/character.js"></script>
+
+    <script src="./js/main.js"></script>
+
+
+    <script src="./js/websocket.js"></script>
+
+
+    <!-- <script src="./js/story.js"></script> -->
+</body>
+
+</html>

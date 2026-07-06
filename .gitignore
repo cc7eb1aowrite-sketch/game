@@ -1,0 +1,19 @@
+# practiceフォルダ内の重い素材フォルダを対象外にする
+practice/node_modules/
+practice/bgm/
+practice/images/
+practice/data/
+
+# テスト中に生成されるデータも対象外にする
+practice/uploads/
+practice/saves/
+practice/story/
+
+# 特定のファイルだけ対象外にする
+.env
+practice/config.local.json
+practice/package-lock.json
+practice/package.json
+
+# 特定の拡張子をすべて対象外にする
+*.log

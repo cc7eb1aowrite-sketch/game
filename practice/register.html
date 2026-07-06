@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <title>キャラクター登録</title>
+    <link rel="stylesheet" href="./css/style.css">
+    <link rel="stylesheet" href="./css/story.css">
+</head>
+
+<body>
+
+    <div id="page-wrapper" style="padding:40px;">
+
+        <h1>キャラクター登録</h1>
+        <button onclick="goTo('menu.html')">メニューへ戻る</button>
+
+        <div class="modal-box" style="margin-top:20px; background:#1c1c1c;">
+
+            <!-- 左カラム -->
+            <div class="edit-left">
+                <button id="registerBtn">登録</button><br>
+
+                <label>名前：
+                    <input type="text" id="regName">
+                </label>
+
+                <label>名前色：</label>
+                <input type="color" id="charColor" value="#ffffff">
+                ログ出力の際に色が反映されます。
+
+                <h3>画像</h3>
+
+                <label>全身</label>
+                <input type="file" id="regImgFull" accept="image/*">
+
+                <label>サイズ調整（全身）</label>
+                <div class="scale-row">
+                    <input type="range" id="regScaleFull" min="0.5" max="3" step="0.01" value="1">
+                    <span id="regScaleFullValue">1.00</span>
+                </div>
+
+                <label>上下位置</label>
+                <div class="scale-row">
+                    <input type="range" id="regPosY" min="0" max="100" value="100">
+                    <span id="regPosYValue">50%</span>
+                </div>
+
+                <label>アイコン</label>
+                <input type="file" id="regImgIcon" accept="image/*">
+
+                <label>サイズ調整（アイコン）</label>
+                <div class="scale-row">
+                    <input type="range" id="regScaleIcon" min="0.5" max="3" step="0.01" value="1">
+                    <span id="regScaleIconValue">1.00</span>
+                </div>
+
+                <label>役職</label>
+                <select id="regRoleSelect">
+                    <option value="">（未設定）</option>
+                    <option value="探偵">探偵</option>
+                    <option value="助手">助手</option>
+                    <option value="その他">その他</option>
+                </select>
+
+                <h3>ココフォリア駒データ</h3>
+                <textarea id="regJsonInput" placeholder="ココフォリアの駒データを貼り付け"></textarea>
+                <button data-mode="reg" class="loadJsonBtn">JSON読み込み</button>
+
+                <h3>ステータス</h3>
+                <table id="regStatusTable">
+                    <tbody></tbody>
+                </table>
+
+                <h3>技能</h3>
+                <table id="regSkillsTable">
+                    <tbody></tbody>
+                </table>
+
+            </div>
+
+            <!-- 右カラム -->
+            <div class="edit-right">
+                <h3>キャラプレビュー</h3>
+
+                <div class="novel-stage" data-stage="reg">
+
+                    <img class="background-img" data-bg src="./images/bg_room.jpg">
+
+                    <div id="stage">
+                        <img class="char-slot-edit" data-char-center>
+                        <img class="main-img" data-icon>
+                    </div>
+
+                    <div class="talk-window-area">
+                        <div class="novel-namebox" data-name>役職 名前</div>
+                        <div class="novel-window" data-dialogue>テキスト</div>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- ========================= -->
+    <!-- JS はすべて最後に置く！ -->
+    <!-- ========================= -->
+
+    <script>
+ const urlParams = new URLSearchParams(window.location.search);
+window.roomId = urlParams.get("room");
+window.roomPassword = urlParams.get("password") || urlParams.get("pw");
+
+    </script>
+
+    <script src="./js/websocket.js"></script>
+    <script src="./js/upload.js"></script>
+    <script src="./js/ui.js"></script>
+    <script src="./js/main.js"></script>
+    <script src="./js/character.js"></script>
+
+    <script>
+        // スライダー表示更新
+        document.getElementById("regScaleFull").addEventListener("input", e => {
+            document.getElementById("regScaleFullValue").textContent = Number(e.target.value).toFixed(2);
+        });
+        document.getElementById("regScaleIcon").addEventListener("input", e => {
+            document.getElementById("regScaleIconValue").textContent = Number(e.target.value).toFixed(2);
+        });
+        document.getElementById("regPosY").addEventListener("input", e => {
+            document.getElementById("regPosYValue").textContent = e.target.value + "%";
+        });
+
+        // ================================
+        // ★ 登録ボタン（JSON読み込み対応版）
+        // ================================
+        document.getElementById("registerBtn").addEventListener("click", async () => {
+            const id = crypto.randomUUID();
+
+            const fullFile = document.getElementById("regImgFull").files[0];
+            const iconFile = document.getElementById("regImgIcon").files[0];
+
+            const images = {};
+
+            if (fullFile) {
+                const result = await uploadImage(fullFile, id, "full");
+                images.fullUrl = result.url;
+            }
+            if (iconFile) {
+                const result = await uploadImage(iconFile, id, "icon");
+                images.iconUrl = result.url;
+            }
+
+            // ★ JSON読み込みで UI に入ったステータス・技能を取得
+            const status = [];
+            document.querySelectorAll("#regStatusTable tbody tr").forEach(tr => {
+                const label = tr.children[0].textContent;
+                const value = Number(tr.querySelector(".status-value").value);
+                const max = Number(tr.querySelector(".status-max").value);
+                status.push({ label, value, max });
+            });
+
+            const skills = [];
+            document.querySelectorAll("#regSkillsTable tbody tr").forEach(tr => {
+                const label = tr.children[0].textContent;
+                const value = Number(tr.querySelector(".skill-value").value);
+                skills.push({ label, value });
+            });
+
+            const char = {
+                id,
+                name: document.getElementById("regName").value,
+                color: document.getElementById("charColor").value,
+                role: document.getElementById("regRoleSelect").value,
+                scaleFull: Number(document.getElementById("regScaleFull").value),
+                scaleIcon: Number(document.getElementById("regScaleIcon").value),
+                posY: Number(document.getElementById("regPosY").value),
+                images,
+                status,
+                skills
+            };
+
+            sendEvent("REGISTER_CHARACTER", { character: char });
+
+            alert("キャラクターを登録しました");
+            goTo(`charlist.html?room=${window.roomId}&password=${window.roomPassword}`);
+
+
+        });
+    </script>
+
+</body>
+
+</html>

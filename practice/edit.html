@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+  <meta charset="UTF-8">
+  <title>キャラ編集</title>
+  <link rel="stylesheet" href="./css/style.css">
+  <link rel="stylesheet" href="./css/story.css">
+
+</head>
+
+<body>
+
+  <div id="page-wrapper" style="padding:40px;">
+
+    <h1>キャラクター編集</h1>
+    <button onclick="goTo('charlist.html')">一覧へ戻る</button>
+
+    <br>
+    <div class="edit-buttons">
+      <button id="saveEditBtn">保存</button>
+      <button id="deleteEditBtn">削除</button>
+    </div>
+
+
+    <div class="modal-box" style="margin-top:20px; background:#1c1c1c;">
+      <!-- 左カラム -->
+      <div class="edit-left">
+
+        <!-- タブ -->
+        <div class="edit-tabs">
+          <button data-tab="basic" class="active">基本</button>
+          <button data-tab="params">能力値</button>
+          <button data-tab="skills">技能</button>
+        </div>
+
+        <!-- 基本タブ -->
+        <div class="edit-tab-content" data-content="basic">
+          <label>名前：
+            <input type="text" id="editName">
+          </label>
+          <label>名前色：</label>
+          <input type="color" id="editColor" value="#ffffff">
+
+
+          ログ出力の際に色が反映されます。
+          <h3>画像</h3>
+
+          <label>全身</label>
+          <input type="file" id="editImgFull" accept="image/*">
+
+          <label>サイズ調整（全身）</label>
+          <div class="scale-row">
+            <input type="range" id="editScaleFull" min="0.5" max="3" step="0.01">
+            <span id="editScaleFullValue"></span>
+          </div>
+
+          <label>上下位置</label>
+          <div class="scale-row">
+            <input type="range" id="editPosY" min="0" max="100">
+            <span id="editPosYValue"></span>
+          </div>
+
+          <label>アイコン</label>
+          <input type="file" id="editImgIcon" accept="image/*">
+
+          <label>サイズ調整（アイコン）</label>
+          <div class="scale-row">
+            <input type="range" id="editScaleIcon" min="0.5" max="3" step="0.01">
+            <span id="editScaleIconValue"></span>
+          </div>
+
+          <label>役職</label>
+          <select id="editRoleSelect">
+            <option value="">（未設定）</option>
+            <option value="探偵">探偵</option>
+            <option value="助手">助手</option>
+            <option value="その他">その他</option>
+          </select>
+        </div>
+
+        <!-- 能力値タブ -->
+        <div class="edit-tab-content" data-content="params" style="display:none;">
+          <h3>能力値</h3>
+          <table id="editStatusTable">
+            <tbody></tbody>
+          </table>
+        </div>
+
+        <!-- 技能タブ -->
+        <div class="edit-tab-content" data-content="skills" style="display:none;">
+          <h3>技能</h3>
+          <table id="editSkillTable">
+            <tbody></tbody>
+          </table>
+        </div>
+
+
+
+      </div>
+      <!-- 右カラム -->
+      <div class="edit-right">
+        <h3>キャラプレビュー</h3>
+
+        <div class="novel-stage" data-stage="edit">
+
+          <img class="background-img" data-bg src="./images/bg_room.jpg">
+
+          <div id="stage">
+            <img class="char-slot-edit" data-char-center>
+            <img class="main-img" data-icon>
+          </div>
+
+
+
+          <div class="novel-namebox" data-name>役職 名前</div>
+          <div class="novel-window" data-dialogue>テキスト</div>
+
+        </div>
+      </div>
+    </div>
+
+
+
+  </div>
+
+  <script src="./js/ui.js"></script>
+  <script src="./js/websocket.js"></script>
+
+  <script src="./js/main.js"></script>
+  <script src="./js/character.js"></script>
+  <script src="./js/upload.js"></script>
+  <script src="./js/edit-character.js"></script>
+
+
+  <!-- ② JOIN_ROOM を送る（sendEvent が使える状態） -->
+  <script>
+    // ===============================
+    // URL から編集対象の ID を取得
+    // ===============================
+    const params = new URLSearchParams(location.search);
+    const editId = params.get("id");
+    window.roomId = params.get("room");
+    window.roomPassword = params.get("password") || params.get("pw");
+
+    // characters[] が同期されるまで待つ
+    const wait = setInterval(() => {
+      if (window.characters && window.characters.length > 0) {
+        clearInterval(wait);
+
+        const char = window.characters.find(c => c.id === editId);
+        if (char) loadCharacterToEditUI(char);
+      }
+    }, 100);
+
+
+    // 編集対象キャラを保持
+    let currentCharacter = null;
+
+    // ===============================
+    // キャラを UI に反映する
+    // ===============================
+    function loadCharacterToEditUI(char) {
+      currentCharacter = char;
+
+      // 名前
+      document.getElementById("editName").value = char.name;
+      document.getElementById("editColor").value = char.color;
+      document.getElementById("editRoleSelect").value = char.role;
+
+      // 画像
+      const img = document.querySelector("[data-char-center]");
+      img.src = char.images.fullUrl || "";
+
+      // ★★★ ここを追加（スケール・位置を反映）★★★
+      img.style.setProperty("--scale", char.scaleFull || 1);
+      img.style.setProperty("--posY", (char.posY ?? 0) + "%");
+
+      // アイコン
+      const icon = document.querySelector("[data-icon]");
+      icon.src = char.images.iconUrl || "";
+      icon.style.transform = `scale(${char.scaleIcon || 1})`;
+
+      // スケール・位置（スライダー側）
+      document.getElementById("editScaleFull").value = char.scaleFull;
+      document.getElementById("editScaleIcon").value = char.scaleIcon;
+      document.getElementById("editPosY").value = char.posY;
+
+      // ステータス
+      const statusBody = document.querySelector("#editStatusTable tbody");
+      statusBody.innerHTML = "";
+      if (char.status) {
+        char.status.forEach(s => {
+          const row = document.createElement("tr");
+          row.innerHTML = `
+        <td>${s.label}</td>
+        <td><input type="number" class="status-value" value="${s.value}"></td>
+        <td><input type="number" class="status-max" value="${s.max}"></td>
+      `;
+          statusBody.appendChild(row);
+        });
+      }
+
+      // 技能
+      const skillBody = document.querySelector("#editSkillTable tbody");
+      skillBody.innerHTML = "";
+      if (char.skills) {
+        char.skills.forEach(sk => {
+          const row = document.createElement("tr");
+          row.innerHTML = `
+        <td>${sk.label}</td>
+        <td><input type="number" class="skill-value" value="${sk.value}"></td>
+      `;
+          skillBody.appendChild(row);
+        });
+      }
+    }
+
+
+
+    // ===============================
+    // WebSocket からキャラ一覧を受信
+    // ===============================
+    window.handleCharacterList = function (list) {
+      window.characters = list;
+
+      const char = list.find(c => c.id === editId);
+      if (!char) {
+        console.warn("編集対象キャラが見つからない:", editId);
+        return;
+      }
+
+      loadCharacterToEditUI(char);
+    };
+
+
+    // ===============================
+    // 保存処理（UPDATE_CHARACTER）
+    // ===============================
+    document.getElementById("saveEditBtn").addEventListener("click", async () => {
+      if (!currentCharacter) return;
+
+      // 画像更新
+      const fullFile = document.getElementById("editImgFull").files[0];
+      const iconFile = document.getElementById("editImgIcon").files[0];
+
+      if (fullFile) {
+        const result = await uploadImage(fullFile, currentCharacter.id, "full");
+        currentCharacter.images.fullUrl = result.url;
+      }
+      if (iconFile) {
+        const result = await uploadImage(iconFile, currentCharacter.id, "icon");
+        currentCharacter.images.iconUrl = result.url;
+      }
+
+      // 基本情報
+      currentCharacter.name = document.getElementById("editName").value;
+      currentCharacter.color = document.getElementById("editColor").value;
+      currentCharacter.role = document.getElementById("editRoleSelect").value;
+      currentCharacter.scaleFull = Number(document.getElementById("editScaleFull").value);
+      currentCharacter.scaleIcon = Number(document.getElementById("editScaleIcon").value);
+      currentCharacter.posY = Number(document.getElementById("editPosY").value);
+
+      // ステータス
+      currentCharacter.status = [];
+      document.querySelectorAll("#editStatusTable tbody tr").forEach(tr => {
+        currentCharacter.status.push({
+          label: tr.children[0].textContent,
+          value: Number(tr.querySelector(".status-value").value),
+          max: Number(tr.querySelector(".status-max").value)
+        });
+      });
+
+      // 技能
+      currentCharacter.skills = [];
+      document.querySelectorAll("#editSkillTable tbody tr").forEach(tr => {
+        currentCharacter.skills.push({
+          label: tr.children[0].textContent,
+          value: Number(tr.querySelector(".skill-value").value)
+        });
+      });
+
+      sendEvent("UPDATE_CHARACTER", { character: currentCharacter });
+
+      alert("キャラクターを更新しました");
+      goTo(`charlist.html?room=${window.roomId}&password=${window.roomPassword}`);
+
+    });
+
+
+    // ===============================
+    // 削除処理
+    // ===============================
+    document.getElementById("deleteEditBtn").addEventListener("click", () => {
+      if (!confirm("本当に削除しますか？")) return;
+      sendEvent("DELETE_CHARACTER", { id: editId });
+      alert("削除しました");
+      goTo(`charlist.html?room=${window.roomId}&password=${window.roomPassword}`);
+
+    });
+  </script>
+
+
+</body>
+
+</html>

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+  <meta charset="UTF-8">
+  <title>キャラ一覧</title>
+  <link rel="stylesheet" href="./css/style.css">
+</head>
+
+<body>
+
+  <div id="page-wrapper" style="padding:40px;">
+
+    <h1>登録キャラクター一覧</h1>
+    <button onclick="goTo('menu.html')">メニューへ戻る</button>
+
+
+    <div id="characterList" style="margin-top:20px;"></div>
+
+  </div>
+<script>
+const urlParams = new URLSearchParams(window.location.search);
+window.roomId = urlParams.get("room");
+window.roomPassword = urlParams.get("password") || urlParams.get("pw");
+
+</script>
+  <script src="./js/ui.js"></script>
+  <script src="./js/main.js"></script>
+
+  <script src="./js/websocket.js"></script>
+
+  <!-- ★ character.js は必ず一番最後にする！ -->
+  <script src="./js/character.js"></script>
+
+
+
+  <script>
+    // ページ読み込み時に一覧更新
+    updateCharacterListView();
+  </script>
+
+
+</body>
+
+</html>

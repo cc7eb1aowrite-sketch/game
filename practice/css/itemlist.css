@@ -1,0 +1,126 @@
+.item-button {
+  position: absolute;
+  bottom: 20px;
+  right: 20px;
+  padding: 8px 16px;
+  font-size: 14px;
+}
+
+.item-window {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100; /* ← 追加！前面に出す */
+}
+
+.item-window.hidden {
+  display: none;
+}
+
+.item-window-inner {
+  width: 600px;
+  max-height: 80dvh;
+  background: #fff;
+  padding: 20px;
+  overflow-y: auto;
+  border-radius: 10px;
+}
+
+.item-entry {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #ccc;
+}
+
+.item-thumb {
+  width: 80px;
+  height: 80px;
+  object-fit: cover;
+}
+
+.item-name {
+  font-weight: bold;
+  font-size: 18px;
+}
+
+.item-desc {
+  margin-top: 4px;
+}
+
+.item-meta {
+  font-size: 11px;
+  color: #666;
+  margin-top: 6px;
+}
+#storyScreen {
+  position: relative;
+}
+
+#exploreLayer {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  /* ← 背景より上、立ち絵より下 */
+  pointer-events: none;
+  /* 何もないときはクリック不能 */
+}
+
+.hotspot {
+  position: absolute;
+  pointer-events: auto;
+  cursor: pointer;
+  z-index: 6;
+  border-radius: 8px;
+  transition: 0.25s;
+  /* background と border の透明指定を削除 */
+}
+
+.hotspot:hover {
+  background: rgba(255, 255, 0, 0.2);
+  border: 2px solid rgba(255, 255, 0, 0.9);
+  box-shadow: 0 0 10px 5px rgba(255, 255, 0, 0.5);
+}
+
+.item-detail {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: #fff;
+  border: 2px solid #444;
+  padding: 20px;
+  z-index: 999;
+  width: 400px;
+  box-shadow: 0 0 10px rgba(0,0,0,0.5);
+}
+#detailImage {
+  max-width: 100%;
+  max-height: 200px;
+  object-fit: contain;
+  display: block;
+  margin: 10px auto;
+}
+
+
+.category-tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.category-tab {
+  padding: 6px 12px;
+  background: #333;
+  color: white;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.category-tab.active {
+  background: #ff8800;
+}
